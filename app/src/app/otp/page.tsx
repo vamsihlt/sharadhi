@@ -30,25 +30,38 @@ export default function OtpPage() {
 
   const canSubmit = useMemo(() => /^\d{6}$/.test(otp), [otp]);
 
-  function onVerify(e: React.FormEvent) {
+  async function onVerify(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
     try {
-      const expected = localStorage.getItem("signup:otp") ?? "";
-      if (otp !== expected) {
-        setError("Invalid OTP. Please try again.");
-        return;
-      }
-
       const raw = localStorage.getItem("signup:draft");
       if (!raw) {
         router.replace("/signup");
         return;
       }
 
-      localStorage.setItem("auth:user", raw);
-      localStorage.removeItem("signup:otp");
+      const parsedDraft = JSON.parse(raw) as SignupDraft;
+
+      const res = await fetch("/api/verify-otp", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ otp, draft: parsedDraft }),
+      });
+
+      const data = (await res.json()) as
+        | { user: SignupDraft }
+        | { error: string };
+
+      if (!res.ok) {
+        setError("error" in data ? data.error : "Invalid OTP. Please try again.");
+        return;
+      }
+
+      localStorage.setItem("auth:user", JSON.stringify((data as { user: SignupDraft }).user));
+      localStorage.removeItem("signup:draft");
       router.push("/dashboard");
     } catch {
       setError("Unable to verify OTP. Please try again.");
@@ -57,7 +70,6 @@ export default function OtpPage() {
 
   function onResend() {
     try {
-      localStorage.setItem("signup:otp", "123456");
       setError("OTP resent. Use 123456.");
     } catch {
       setError("Unable to resend OTP.");

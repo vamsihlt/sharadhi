@@ -57,7 +57,6 @@ export default function SignupPage() {
 
     try {
       localStorage.setItem("signup:draft", JSON.stringify(draft));
-      localStorage.setItem("signup:otp", "123456");
       router.push("/otp");
     } catch {
       setError("Unable to continue. Please try again.");
