@@ -37,7 +37,16 @@ export async function POST(req: Request) {
       bikeNumber: draft.bikeNumber.trim().toUpperCase(),
     });
 
-    return NextResponse.json({ user }, { status: 200 });
+    const res = NextResponse.json({ user }, { status: 200 });
+    res.cookies.set({
+      name: "sharadhi_session",
+      value: user.id,
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    });
+
+    return res;
   } catch {
     return NextResponse.json(
       { error: "Unable to verify OTP. Please try again." },

@@ -69,3 +69,15 @@ export function upsertVerifiedUser(input: {
 
   return row;
 }
+
+export function getVerifiedUserById(id: string): VerifiedUser | null {
+  const database = getDb();
+  const row = database
+    .prepare(
+      `SELECT id, name, mobile, bike_number as bikeNumber, created_at_iso as createdAtIso
+       FROM verified_users WHERE id = ?`,
+    )
+    .get(id) as VerifiedUser | undefined;
+
+  return row ?? null;
+}

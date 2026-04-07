@@ -24,21 +24,35 @@ export default function DashboardPage() {
   const [submission, setSubmission] = useState<InsuranceSubmission | null>(null);
 
   useEffect(() => {
-    try {
-      const rawUser = localStorage.getItem("auth:user");
-      if (!rawUser) {
-        router.replace("/");
-        return;
-      }
-      setUser(JSON.parse(rawUser) as User);
+    let cancelled = false;
 
-      const rawSubmission = localStorage.getItem("insurance:submission");
-      if (rawSubmission) {
-        setSubmission(JSON.parse(rawSubmission) as InsuranceSubmission);
+    async function load() {
+      try {
+        const res = await fetch("/api/me", { method: "GET" });
+        if (!res.ok) {
+          router.replace("/");
+          return;
+        }
+
+        const data = (await res.json()) as { user: User };
+        if (!cancelled) {
+          setUser(data.user);
+        }
+
+        const rawSubmission = localStorage.getItem("insurance:submission");
+        if (rawSubmission && !cancelled) {
+          setSubmission(JSON.parse(rawSubmission) as InsuranceSubmission);
+        }
+      } catch {
+        router.replace("/");
       }
-    } catch {
-      router.replace("/");
     }
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   const canSubmit = useMemo(() => {
@@ -73,11 +87,9 @@ export default function DashboardPage() {
     }
   }
 
-  function onLogout() {
+  async function onLogout() {
     try {
-      localStorage.removeItem("auth:user");
-      localStorage.removeItem("signup:draft");
-      localStorage.removeItem("signup:otp");
+      await fetch("/api/logout", { method: "POST" });
       router.push("/");
     } catch {
       router.push("/");
