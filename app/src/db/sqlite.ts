@@ -81,3 +81,16 @@ export function getVerifiedUserById(id: string): VerifiedUser | null {
 
   return row ?? null;
 }
+
+export function listVerifiedUsers(): VerifiedUser[] {
+  const database = getDb();
+  const rows = database
+    .prepare(
+      `SELECT id, name, mobile, bike_number as bikeNumber, created_at_iso as createdAtIso
+       FROM verified_users
+       ORDER BY created_at_iso DESC`,
+    )
+    .all() as VerifiedUser[];
+
+  return rows;
+}
