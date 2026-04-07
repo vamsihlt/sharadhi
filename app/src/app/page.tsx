@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
@@ -7,14 +6,13 @@ export default function Home() {
       <main className="w-full max-w-3xl rounded-2xl border border-black/10 bg-white p-8 shadow-sm">
         <div className="flex items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <Image src="/next.svg" alt="Logo" width={90} height={20} priority />
-            <span className="text-sm font-medium text-black/60">Insurance help</span>
+            <span className="text-xl font-semibold tracking-tight">SHARADHI</span>
           </div>
         </div>
 
         <div className="mt-10">
           <h1 className="text-3xl font-semibold tracking-tight">
-            Get help with your bike insurance
+            Get your free helmet
           </h1>
           <p className="mt-3 max-w-xl text-base text-black/60">
             Sign up in minutes. Upload your insurance document and we will review
